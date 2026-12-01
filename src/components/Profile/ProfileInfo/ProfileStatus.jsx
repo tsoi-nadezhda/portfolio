@@ -52,7 +52,7 @@ class ProfileStatus extends Component {
         {!this.state.editMode && (
           <div>
             <span onDoubleClick={this.props.isOwner ? this.activateEditMode : undefined}>
-              {this.state.status || "No status"}
+              {this.state.status || this.props.emptyText || "No status"}
             </span>
           </div>
         )}

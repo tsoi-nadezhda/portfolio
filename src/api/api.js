@@ -142,6 +142,18 @@ export const authAPI = {
     logOut() {
         return instance.delete(`auth/login`)
     },
+    sessions() {
+        return instance.get(`auth/sessions`)
+    },
+    signOutSession(id) {
+        return instance.delete(`auth/sessions/${id}`)
+    },
+    changePassword(currentPassword, newPassword) {
+        return instance.put(`auth/password`, { currentPassword, newPassword })
+    },
+    deleteAccount(password) {
+        return instance.delete(`auth/account`, { data: { password } })
+    },
     me() {
         return instance.get(`auth/me`)
     }

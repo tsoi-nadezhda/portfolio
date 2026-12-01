@@ -5,13 +5,16 @@ import './index.css';
 import reportWebVitals from './reportWebVitals';
 import store from "./redux/redux_store"
 import { Provider } from "react-redux";
+import { LanguageProvider } from "./lang/language";
 
   // debugger
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
   <React.StrictMode>
     <Provider store={store}>
-          <App />
+          <LanguageProvider>
+              <App />
+          </LanguageProvider>
       </Provider>
   </React.StrictMode>
 );

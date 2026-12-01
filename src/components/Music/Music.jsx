@@ -1,5 +1,6 @@
 import React, { useState } from "react"
 import { connect } from "react-redux"
+import { useLang } from "../../lang/language"
 import { getAlbum, getTracks, pausePlayback, playTrack, removeTrack, saveTrack, stopPlayback } from "../../redux/music_reducer"
 import s from "./Music.module.css"
 
@@ -36,6 +37,7 @@ const formatTime = (seconds) => {
 const Music = (props) => {
     const [query, setQuery] = useState("")
     const [tab, setTab] = useState("catalog")
+    const { t } = useLang()
     const savedIds = new Set(props.album.map((track) => track.id))
     const current = props.current
     const currentId = current && current.id
@@ -89,14 +91,14 @@ const Music = (props) => {
                 aria-selected={tab === "catalog"}
                 className={tab === "catalog" ? s.tabActive : s.tab}
                 onClick={() => setTab("catalog")}
-            >Music</button>
+            >{t("music")}</button>
             <button
                 type="button"
                 role="tab"
                 aria-selected={tab === "mine"}
                 className={tab === "mine" ? s.tabActive : s.tab}
                 onClick={() => setTab("mine")}
-            >My music{props.album.length ? ` (${props.album.length})` : ""}</button>
+            >{t("myMusic")}{props.album.length ? ` (${props.album.length})` : ""}</button>
         </div>
         {current ? <div className={s.now}>
             {current.image ? <img src={current.image} alt="" /> : <span className={s.cover} />}
@@ -112,7 +114,7 @@ const Music = (props) => {
         {tab === "mine" ? <section>
             {props.album.length
                 ? <ul className={s.list}>{props.album.map(renderTrack)}</ul>
-                : <p className={s.note}>Your music is empty. Press the heart on a track in the Music tab.</p>}
+                : <p className={s.note}>{t("musicEmpty")}</p>}
         </section> : <section>
             <form className={s.search} onSubmit={(event) => {
                 event.preventDefault()
@@ -121,27 +123,27 @@ const Music = (props) => {
                 <input
                     type="text"
                     value={query}
-                    placeholder="Search tracks or artists"
+                    placeholder={t("searchPlaceholder")}
                     onChange={(event) => setQuery(event.target.value)}
                 />
-                <button type="submit" className={s.primary} disabled={props.isLoading}>Search</button>
+                <button type="submit" className={s.primary} disabled={props.isLoading}>{t("search")}</button>
             </form>
             {props.error ? <p className={s.error}>{props.error}</p> : null}
-            {props.isLoading && !props.tracks.length ? <p className={s.note}>Loading tracks...</p> : null}
-            {!props.isLoading && !props.error && !props.tracks.length ? <p className={s.note}>No tracks found.</p> : null}
+            {props.isLoading && !props.tracks.length ? <p className={s.note}>{t("loadingTracks")}</p> : null}
+            {!props.isLoading && !props.error && !props.tracks.length ? <p className={s.note}>{t("noTracks")}</p> : null}
             <ul className={s.list}>{props.tracks.map(renderTrack)}</ul>
             <div className={s.pages}>
                 <button
                     type="button"
                     disabled={props.offset === 0 || props.isLoading}
                     onClick={() => props.getTracks(props.search, Math.max(props.offset - props.limit, 0))}
-                >Previous</button>
+                >{t("previous")}</button>
                 <button
                     type="button"
                     className={s.primary}
                     disabled={!props.hasMore || props.isLoading}
                     onClick={() => props.getTracks(props.search, props.offset + props.limit)}
-                >Next</button>
+                >{t("next")}</button>
             </div>
         </section>}
     </div>

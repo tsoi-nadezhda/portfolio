@@ -3,9 +3,11 @@ import s from "./ProfileInfo.module.css"
 import ProfileStatus from './ProfileStatus'
 import { useForm } from 'react-hook-form';
 import { NavLink } from 'react-router-dom';
+import { useLang } from '../../../lang/language';
 
 const ProfileInfo = (props) => {
   const { register, handleSubmit,  reset } = useForm();
+  const { t } = useLang()
   useEffect(() => {
     if (props.profile) {
       reset(props.profile);
@@ -60,9 +62,9 @@ const ProfileInfo = (props) => {
           <img className={s.avatar} src={photoSrc} alt="" />
           {props.isOwner ? <div className={s.avatarMenu}>
             <button type="button" onClick={() => photoInput.current && photoInput.current.click()}>
-              {hasPhoto ? "Edit photo" : "Upload photo"}
+              {hasPhoto ? t("editPhoto") : t("uploadPhoto")}
             </button>
-            {hasPhoto ? <button type="button" onClick={props.deletePhoto}>Delete photo</button> : null}
+            {hasPhoto ? <button type="button" onClick={props.deletePhoto}>{t("deletePhoto")}</button> : null}
             <input ref={photoInput} className={s.photoInput} type="file" accept=".jpg, .jpeg, .png" onChange={onPhotoSelected} />
           </div> : null}
         </div>
@@ -72,30 +74,30 @@ const ProfileInfo = (props) => {
             : <div className={s.headerName}>
               <h1 className={s.name}>{props.profile.fullName}</h1>
           {!props.isOwner ? <div className={s.personActions}>
-            <NavLink className={s.messageLink} to={`/dialogs/${props.profile.userId}`}>Message</NavLink>
-            <button className={s.follow} type="button" disabled={props.followingInProgress.some(id => id === props.profile.userId)} onClick={() => props.profile.followed ? props.unfollow(props.profile.userId) : props.follow(props.profile.userId)}>{props.profile.followed ? "Unfollow" : "Follow"}</button>
+            <NavLink className={s.messageLink} to={`/dialogs/${props.profile.userId}`}>{t("message")}</NavLink>
+            <button className={s.follow} type="button" disabled={props.followingInProgress.some(id => id === props.profile.userId)} onClick={() => props.profile.followed ? props.unfollow(props.profile.userId) : props.follow(props.profile.userId)}>{props.profile.followed ? t("unfollow") : t("follow")}</button>
           </div> : null}
           </div>}
           <div className={s.status}>
-            <ProfileStatus status={props.status} isOwner={props.isOwner} updateStatus={props.updateStatus}></ProfileStatus>
+            <ProfileStatus status={props.status} isOwner={props.isOwner} updateStatus={props.updateStatus} emptyText={t("noStatus")}></ProfileStatus>
           </div>
-          {props.profile.isFriend ? <div className={s.relation}>Friend</div> : null}
-          {!props.profile.isFriend && props.profile.followsMe ? <div className={s.relation}>Follows you</div> : null}
-          {!props.profile.isFriend && props.profile.followed ? <div className={s.relation}>You follow</div> : null}
+          {props.profile.isFriend ? <div className={s.relation}>{t("friend")}</div> : null}
+          {!props.profile.isFriend && props.profile.followsMe ? <div className={s.relation}>{t("followsYou")}</div> : null}
+          {!props.profile.isFriend && props.profile.followed ? <div className={s.relation}>{t("youFollow")}</div> : null}
         </div>
       </div>
       <div className={s.form}>
         <div className={s.inputField}>
-          <label>About Me</label>
+          <label>{t("aboutMe")}</label>
           {renderField("aboutMe", props.profile.aboutMe, "textarea")}
         </div>
         <div className={s.inputField}>
-          <label>Looking for a job</label>
+          <label>{t("lookingLabel")}</label>
           {renderField("lookingForAJob", props.profile.lookingForAJob, "checkbox")}
         </div>
 
         <div className={s.inputField}>
-          <label>Looking for a job description</label>
+          <label>{t("lookingDescription")}</label>
           {renderField(
             "lookingForAJobDescription",
             props.profile.lookingForAJobDescription,
@@ -113,8 +115,8 @@ const ProfileInfo = (props) => {
           </div>
         ))}
         {props.isOwner ? <div className={s.actions}>
-        {isEditMode ? <button type="submit">Save</button> : null}
-        {isEditMode ? null : <button type="button" onClick={handleEditForm}>Edit</button>}
+        {isEditMode ? <button type="submit">{t("save")}</button> : null}
+        {isEditMode ? null : <button type="button" onClick={handleEditForm}>{t("edit")}</button>}
         </div> : null}
 
       </div>

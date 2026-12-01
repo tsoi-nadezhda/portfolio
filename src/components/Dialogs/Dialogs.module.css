@@ -193,3 +193,84 @@
         font-size: 16px;
     }
 }
+
+.night {
+    background: #1c1722;
+    color: #f6f1ea;
+}
+
+.night .dialogs_items {
+    background: #161218;
+    border-right-color: #322b38;
+}
+
+.night .dialog {
+    border-color: #3d3544;
+}
+
+.night .dialog a,
+.night .chatName {
+    color: #f6f1ea;
+}
+
+.night .dialog small,
+.night .empty {
+    color: #b7aea6;
+}
+
+.night .dialog a:hover,
+.night .active {
+    background: #2c2433;
+    color: #e7c8f3;
+}
+
+.night .active small {
+    color: #e7c8f3;
+}
+
+.night .theirs {
+    background: #2c2433;
+}
+
+.night .mine {
+    background: #8d5eab;
+}
+
+.night .back {
+    color: #e7c8f3;
+}
+
+.night .textArea input {
+    background: #241e2a;
+    color: #f6f1ea;
+    border-color: #3d3544;
+}
+
+.sea {
+    background: #f4fafc;
+}
+
+.sea .dialogs_items {
+    background: #e5f3f7;
+    border-right-color: #d0e4eb;
+}
+
+.sea .dialog a:hover,
+.sea .active,
+.sea .active small,
+.sea .back {
+    color: #1f6f8b;
+}
+
+.sea .dialog a:hover,
+.sea .active {
+    background: #fff;
+}
+
+.sea .mine {
+    background: #1f6f8b;
+}
+
+.sea .theirs {
+    background: #d7ebf2;
+}
