@@ -52,7 +52,6 @@ router.get("/tracks", rateLimit({ windowMs: 60 * 1000, max: 60 }), wrap(async (r
         imagesize: "200",
     });
     if (search) params.set("search", search);
-    else params.set("order", "popularity_total");
 
     let response;
     try {
