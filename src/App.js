@@ -49,6 +49,7 @@ class App extends React.Component {
                 <div className="app-wrapper-content">
                     {signedIn ? <Player /> : null}
                     <GuestGate isAuth={signedIn}>
+
                     <Routes>
                         <Route path="/profile" element={<ProfileContainer />} />
                         <Route path="/dialogs/:userId?" element={< DialogsContainer />} />
