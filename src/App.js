@@ -1,5 +1,5 @@
 import React from 'react';
-import { HashRouter as Router, Route, Routes } from 'react-router-dom';
+import { HashRouter as Router, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import './App.css';
 import HeaderContainer from './components/Header/HeaderContainer';
 import NavbarContainer from './components/Navbar/NavbarContainer';
@@ -17,6 +17,13 @@ import { connect } from 'react-redux';
 import { initialize } from './redux/app_reducer';
 import Spinner from "./components/Spinner/Spinner"
 
+const GuestGate = ({ isAuth, children }) => {
+    const { pathname } = useLocation()
+    const signingIn = pathname === "/login" || pathname.startsWith("/confirm")
+    if (!isAuth && !signingIn) return <Navigate to="/login" replace />
+    return children
+}
+
 // const WrappedDialogs = function(props) {
 //     // Конструкция "{...props}" нужна, чтобы не потерять
 //     // параметры, переданные от компонента Route
@@ -33,13 +40,16 @@ class App extends React.Component {
         if (!this.props.initialized) {
             return <Spinner />
         }
+        const signedIn = this.props.isAuth
         return <Router>
-            <div className="app-wrapper" >
+            <div className={signedIn ? "app-wrapper" : "app-wrapper app-wrapper-guest"} >
                 <HeaderContainer />
-                <NavbarContainer />
+                {signedIn ? <NavbarContainer /> : null}
 
                 <div className="app-wrapper-content">
-                    <Player />
+                    {signedIn ? <Player /> : null}
+                    <GuestGate isAuth={signedIn}>
+
                     <Routes>
                         <Route path="/profile" element={<ProfileContainer />} />
                         <Route path="/dialogs/:userId?" element={< DialogsContainer />} />
@@ -55,6 +65,7 @@ class App extends React.Component {
                         <Route path="/users" element={<UsersContainer />} />
 
                     </Routes>
+                    </GuestGate>
 
                 </div>
 
@@ -64,7 +75,8 @@ class App extends React.Component {
 }
 const mapStateToProps = (state) => {
     return {
-        initialized: state.app.isInitialized
+        initialized: state.app.isInitialized,
+        isAuth: state.auth.isAuth
     }
 }
 export default connect(mapStateToProps, { initialize })(App);
