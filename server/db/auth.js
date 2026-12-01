@@ -148,11 +148,73 @@ async function cleanupSessions() {
     await pool.query("DELETE FROM sessions WHERE expires_at < NOW()");
 }
 
-async function createSession(sessionId, userId, ttlMs) {
+async function createSession(sessionId, userId, ttlMs, meta = {}) {
     await pool.query(
-        "INSERT INTO sessions (id, user_id, expires_at) VALUES ($1, $2, NOW() + make_interval(secs => $3))",
-        [sessionId, userId, ttlMs / 1000]
+        `INSERT INTO sessions (id, user_id, expires_at, public_id, user_agent, ip)
+         VALUES ($1, $2, NOW() + make_interval(secs => $3), $4, $5, $6)`,
+        [sessionId, userId, ttlMs / 1000, crypto.randomUUID(), meta.userAgent || null, meta.ip || null]
     );
+}
+
+async function rememberSession(sessionId, meta = {}) {
+    if (!sessionId) return;
+    await pool.query(
+        "UPDATE sessions SET user_agent = COALESCE(user_agent, $2), ip = COALESCE(ip, $3) WHERE id = $1",
+        [sessionId, meta.userAgent || null, meta.ip || null]
+    );
+}
+
+async function listSessions(userId) {
+    const result = await pool.query(
+        `SELECT id, public_id, user_agent, ip, created_at
+         FROM sessions
+         WHERE user_id = $1 AND expires_at > NOW()
+         ORDER BY created_at DESC`,
+        [userId]
+    );
+    return result.rows;
+}
+
+async function deleteSessionByPublicId(userId, publicId) {
+    const result = await pool.query(
+        "DELETE FROM sessions WHERE user_id = $1 AND public_id = $2 RETURNING id",
+        [userId, publicId]
+    );
+    return result.rows[0] || null;
+}
+
+async function changePassword(userId, currentPassword, newPassword) {
+    const result = await pool.query("SELECT password FROM users WHERE id = $1", [userId]);
+    const row = result.rows[0];
+    if (!row || !verifyPassword(currentPassword, row.password)) return { error: "Current password is wrong" };
+    await pool.query("UPDATE users SET password = $2 WHERE id = $1", [userId, hashPassword(newPassword)]);
+    return {};
+}
+
+async function deleteAccount(userId, password) {
+    const result = await pool.query("SELECT password FROM users WHERE id = $1", [userId]);
+    const row = result.rows[0];
+    if (!row || !verifyPassword(password, row.password)) return { error: "Password is wrong" };
+    const client = await pool.connect();
+    try {
+        await client.query("BEGIN");
+        await client.query("DELETE FROM post_likes WHERE user_id = $1", [userId]);
+        await client.query("DELETE FROM posts WHERE user_id = $1", [userId]);
+        await client.query("DELETE FROM messages WHERE sender_id = $1 OR receiver_id = $1", [userId]);
+        await client.query("DELETE FROM follows WHERE follower_id = $1 OR followed_id = $1", [userId]);
+        await client.query("DELETE FROM album_tracks WHERE user_id = $1", [userId]);
+        await client.query("DELETE FROM email_confirmations WHERE user_id = $1", [userId]);
+        await client.query("DELETE FROM sessions WHERE user_id = $1", [userId]);
+        await client.query("DELETE FROM profiles WHERE user_id = $1", [userId]);
+        await client.query("DELETE FROM users WHERE id = $1", [userId]);
+        await client.query("COMMIT");
+        return {};
+    } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+    } finally {
+        client.release();
+    }
 }
 
 async function getSessionUser(sessionId) {
@@ -172,5 +234,5 @@ async function deleteSession(sessionId) {
     await pool.query("DELETE FROM sessions WHERE id = $1", [sessionId]);
 }
 
-module.exports = { createAccount, saveConfirmation, confirmByCode, findUnverifiedAccount, confirmByToken, findAccount, migratePlainPasswords, cleanupSessions, createSession, getSessionUser, deleteSession };
+module.exports = { createAccount, saveConfirmation, confirmByCode, findUnverifiedAccount, confirmByToken, findAccount, migratePlainPasswords, cleanupSessions, createSession, getSessionUser, deleteSession, rememberSession, listSessions, deleteSessionByPublicId, changePassword, deleteAccount };
 

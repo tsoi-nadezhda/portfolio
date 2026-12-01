@@ -106,6 +106,12 @@ async function initSchema() {
         );
     `);
     await pool.query("ALTER TABLE sessions ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ");
+    await pool.query("ALTER TABLE sessions ADD COLUMN IF NOT EXISTS public_id TEXT");
+    await pool.query("ALTER TABLE sessions ADD COLUMN IF NOT EXISTS user_agent TEXT");
+    await pool.query("ALTER TABLE sessions ADD COLUMN IF NOT EXISTS ip TEXT");
+    await pool.query("ALTER TABLE sessions ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()");
+    await pool.query("UPDATE sessions SET public_id = md5(id) WHERE public_id IS NULL");
+    await pool.query("CREATE UNIQUE INDEX IF NOT EXISTS sessions_public_id_idx ON sessions (public_id)");
     await pool.query(
         "UPDATE sessions SET expires_at = NOW() + make_interval(hours => $1) WHERE expires_at IS NULL",
         [config.SESSION_TTL_HOURS]

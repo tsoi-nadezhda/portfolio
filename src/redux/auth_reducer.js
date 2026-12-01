@@ -78,6 +78,12 @@ export const confirmToken = (token) => (dispatch) => {
       dispatch({ type: SET_AUTH_ERROR, error: "Cannot reach the server" })
    })
 }
+export const clearLocalSession = () => (dispatch) => {
+   sessionToken.clear()
+   dispatch(stopPlayback())
+   dispatch(unsetAuthUserData())
+   dispatch(setCurrentUserId(null))
+}
 export const logOut = () => async (dispatch) => {
    dispatch(stopPlayback())
    try {
